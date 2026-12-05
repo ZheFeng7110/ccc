@@ -4,7 +4,9 @@
 
 #include "ccc/detail/tassert_config.hh"
 
+#if !CCC_TASSERT_GLOBAL_HANDLER_NO_ATOMIC
 #include <atomic>
+#endif
 #include <cstdio>
 #include <cstdlib>
 #include <source_location>
@@ -22,7 +24,9 @@ struct tassert_failure_info {
 using tassert_handler = void (*)(const tassert_failure_info& info) noexcept;
 
 namespace detail {
+#if !CCC_TASSERT_GLOBAL_HANDLER_NO_ATOMIC
 inline std::atomic_flag tassert_output_lock = ATOMIC_FLAG_INIT;
+#endif
 
 inline void tassert_write(std::string_view text) noexcept
 {
@@ -33,8 +37,10 @@ inline void tassert_write(std::string_view text) noexcept
 
 [[noreturn]] inline void tassert_default_handler(const tassert_failure_info& info) noexcept
 {
+#if !CCC_TASSERT_GLOBAL_HANDLER_NO_ATOMIC
     while (tassert_output_lock.test_and_set(std::memory_order_acquire)) {
     }
+#endif
     std::fputs("[ccc.tassert] assertion failed\ntag: ", stderr);
     tassert_write(info.tag);
     std::fputs("\nlocation: ", stderr);
@@ -50,34 +56,52 @@ inline void tassert_write(std::string_view text) noexcept
         std::fputc('\n', stderr);
     }
     std::fflush(stderr);
+#if !CCC_TASSERT_GLOBAL_HANDLER_NO_ATOMIC
     tassert_output_lock.clear(std::memory_order_release);
+#endif
     std::exit(EXIT_FAILURE);
 }
 
+#if CCC_TASSERT_GLOBAL_HANDLER_NO_ATOMIC
+inline tassert_handler tassert_current_handler = tassert_default_handler;
+#else
 inline std::atomic<tassert_handler> tassert_current_handler{tassert_default_handler};
+#endif
+#if !CCC_TASSERT_HANDLER_NO_CHECK_RECURSIVE
 inline thread_local bool tassert_dispatching = false;
+#endif
 }  // namespace detail
 
 inline tassert_handler tassert_set_handler(tassert_handler handler) noexcept
 {
-    return detail::tassert_current_handler.exchange(handler ? handler : detail::tassert_default_handler,
-                                                    std::memory_order_relaxed);
+    const auto next = handler ? handler : detail::tassert_default_handler;
+#if CCC_TASSERT_GLOBAL_HANDLER_NO_ATOMIC
+    return std::exchange(detail::tassert_current_handler, next);
+#else
+    return detail::tassert_current_handler.exchange(next, std::memory_order_relaxed);
+#endif
 }
 
 inline tassert_handler tassert_get_handler() noexcept
 {
+#if CCC_TASSERT_GLOBAL_HANDLER_NO_ATOMIC
+    return detail::tassert_current_handler;
+#else
     return detail::tassert_current_handler.load(std::memory_order_relaxed);
+#endif
 }
 
 namespace detail {
 [[noreturn]] inline void tassert_dispatch(const tassert_failure_info& info) noexcept
 {
+#if !CCC_TASSERT_HANDLER_NO_CHECK_RECURSIVE
     if (tassert_dispatching) {
         std::fputs("[ccc.tassert] recursive assertion failure\n", stderr);
         std::fflush(stderr);
         std::_Exit(EXIT_FAILURE);
     }
     tassert_dispatching = true;
+#endif
     const auto handler = tassert_get_handler();
     handler(info);
     std::exit(EXIT_FAILURE);

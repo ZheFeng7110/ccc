@@ -126,6 +126,15 @@ void configure_assertions() {
 
 The handler is shared throughout the program and may be called from multiple threads concurrently; synchronize shared state yourself. Failure information is valid only during the call, so copy anything you need to keep. Do not trigger assertions from handlers or exit cleanup. The default `std::exit` does not unwind the current call stack, so do not rely on local destructors for cleanup.
 
+### Constrained-platform options
+
+On platforms without `<atomic>` or `thread_local` support (such as some MCU targets), you can disable the corresponding mechanisms with the following macros (both default to `0` / disabled):
+
+| Macro / CMake option | Default | Behavior and tradeoff |
+| --- | --- | --- |
+| `CCC_TASSERT_GLOBAL_HANDLER_NO_ATOMIC` | `0` (`OFF`) | Disables `std::atomic` / `std::atomic_flag` for the global handler and default handler output lock, and omits `#include <atomic>`. Tradeoff: no built-in synchronization for `tassert_set_handler` / `tassert_get_handler` or concurrent default handler output; you must guard them yourself (e.g. with a mutex or critical section). |
+| `CCC_TASSERT_HANDLER_NO_CHECK_RECURSIVE` | `0` (`OFF`) | Disables the `thread_local` recursive assertion failure guard. Tradeoff: recursive assertions triggered inside a custom handler are not intercepted; you must ensure custom handlers do not recursively invoke `tassert`. |
+
 The reported location defaults to the `tassert` call site; diagnostics do not automatically include the condition's source text. When wrapping an assertion, accept a location parameter defaulted to `std::source_location::current()` and pass it as the second argument to `tassert`.
 
 ## Build integration
@@ -145,7 +154,7 @@ Link `ccc::ccc` to inherit these settings. For fmt, select backend `2` and ensur
 
 ### Modules and installation
 
-**Configuration must apply when compiling the module interface.** Defining macros before importing an already built module cannot change its settings. All translation units and modules must agree on the ignore list, language mode, and formatting backend. Rebuild relevant artifacts after changing configuration.
+**Configuration must apply when compiling the module interface.** Defining macros before importing an already built module cannot change its settings. All translation units and modules must agree on the ignore list, language mode, formatting backend, and constrained-platform options. Rebuild relevant artifacts after changing configuration.
 
 When installing with `CCC_INSTALL=ON`, supply the configuration header and its dependencies yourself. Add its directory to the installed target's interface include directories and keep its contents consistent with the library build. Packages using fmt also require an installed fmt package. Module consumers must rebuild the installed interface sources with a compatible toolchain and configuration. Install different configurations to separate prefixes.
 

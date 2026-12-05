@@ -48,9 +48,14 @@ def checked(command, *, cwd, log):
 
 
 def cmake_options(entry, mode):
-    return [f'-DTEST_STANDARD={entry["standard"]}', f'-DTEST_BACKEND={entry["backend"]}',
-            f'-DTEST_CONFIG={entry["config"]}', f'-DTEST_IMPORT={mode}',
-            '-DTEST_DEFINES=' + ';'.join(entry["defines"])]
+    options = [f'-DTEST_STANDARD={entry["standard"]}', f'-DTEST_BACKEND={entry["backend"]}',
+               f'-DTEST_CONFIG={entry["config"]}', f'-DTEST_IMPORT={mode}',
+               '-DTEST_DEFINES=' + ';'.join(entry["defines"])]
+    if entry.get("no_atomic"):
+        options.append('-DTEST_NO_ATOMIC=ON')
+    if entry.get("no_check_recursive"):
+        options.append('-DTEST_NO_CHECK_RECURSIVE=ON')
+    return options
 
 
 def cmake_build(entry, mode, build, args, log):
@@ -120,6 +125,10 @@ def mcpp_build(entry, mode, build, args, log):
         flags += ['-DCCC_TASSERT_CONFIG_HEADER="' + (repo / 'test' / 'tassert' / entry['config']).as_posix() + '"']
     if entry['backend'] == 2:
         flags += ['-DFMT_ATTACH_TO_GLOBAL_MODULE=1']
+    if entry.get('no_atomic'):
+        flags += ['-DCCC_TASSERT_GLOBAL_HANDLER_NO_ATOMIC=1']
+    if entry.get('no_check_recursive'):
+        flags += ['-DCCC_TASSERT_HANDLER_NO_CHECK_RECURSIVE=1']
     defines = entry['defines'][:]
     if entry['backend'] in (1, 2):
         defines += ['TEST_FORMAT=1', f'TEST_FORMAT_BACKEND={entry["backend"]}']

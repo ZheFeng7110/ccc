@@ -338,6 +338,126 @@
     ]
   },
   {
+    "path": "handler_options",
+    "tools": [
+      "cmake",
+      "mcpp"
+    ],
+    "standard": 20,
+    "backend": 0,
+    "config": "config.hh",
+    "imports": [
+      "header",
+      "module"
+    ],
+    "defines": [],
+    "runs": [
+      {
+        "args": [],
+        "exit": 0,
+        "stdout": [],
+        "stderr": [],
+        "absent": []
+      },
+      {
+        "args": [
+          "default_fail"
+        ],
+        "exit": "failure",
+        "stdout": [],
+        "stderr": [
+          "\\[ccc.tassert\\] assertion failed",
+          "tag: active"
+        ],
+        "absent": []
+      },
+      {
+        "args": [
+          "custom"
+        ],
+        "exit": 42,
+        "stdout": [
+          "CUSTOM_HANDLER"
+        ],
+        "stderr": [],
+        "absent": []
+      },
+      {
+        "args": [
+          "recursive"
+        ],
+        "exit": 43,
+        "stdout": [],
+        "stderr": [
+          "RECURSIVE_1\\nRECURSIVE_2\\n$"
+        ],
+        "absent": [
+          "recursive assertion failure"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "name": "no_atomic",
+        "no_atomic": true,
+        "runs": [
+          {
+            "args": [],
+            "exit": 0,
+            "stdout": [],
+            "stderr": [],
+            "absent": []
+          },
+          {
+            "args": [
+              "default_fail"
+            ],
+            "exit": "failure",
+            "stdout": [],
+            "stderr": [
+              "\\[ccc.tassert\\] assertion failed",
+              "tag: active"
+            ],
+            "absent": []
+          },
+          {
+            "args": [
+              "custom"
+            ],
+            "exit": 42,
+            "stdout": [
+              "CUSTOM_HANDLER"
+            ],
+            "stderr": [],
+            "absent": []
+          },
+          {
+            "args": [
+              "recursive"
+            ],
+            "exit": "failure",
+            "stdout": [],
+            "stderr": [
+              "RECURSIVE_1\\n\\[ccc.tassert\\] recursive assertion failure\\n$"
+            ],
+            "absent": [
+              "RECURSIVE_2"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "no_check_recursive",
+        "no_check_recursive": true
+      },
+      {
+        "name": "both",
+        "no_atomic": true,
+        "no_check_recursive": true
+      }
+    ]
+  },
+  {
     "path": "format_std",
     "tools": [
       "cmake",

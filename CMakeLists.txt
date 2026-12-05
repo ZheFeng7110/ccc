@@ -14,6 +14,8 @@ option(CCC_INSTALL "Install library `ccc`" OFF)
 set(CCC_TASSERT_FORMAT_BACKEND "" CACHE STRING "tassert backend: empty=auto, 0=none, 1=std, 2=fmt")
 set_property(CACHE CCC_TASSERT_FORMAT_BACKEND PROPERTY STRINGS "" 0 1 2)
 set(CCC_TASSERT_CONFIG_HEADER "" CACHE FILEPATH "tassert inline constexpr ignore_tags configuration header")
+option(CCC_TASSERT_GLOBAL_HANDLER_NO_ATOMIC "Disable std::atomic usage in tassert global handler" OFF)
+option(CCC_TASSERT_HANDLER_NO_CHECK_RECURSIVE "Disable thread_local recursive assertion failure check in tassert" OFF)
 
 message(STATUS "Configuring library ${PROJECT_NAME}@${PROJECT_VERSION}")
 list(APPEND CMAKE_MESSAGE_INDENT "    ")
@@ -127,6 +129,16 @@ if (CCC_TASSERT_CONFIG_HEADER)
     target_compile_definitions(ccc ${cccVisibility}
         "$<BUILD_INTERFACE:CCC_TASSERT_CONFIG_HEADER=\"${cccTassertConfig}\">"
         "$<INSTALL_INTERFACE:CCC_TASSERT_CONFIG_HEADER=<${cccTassertConfigName}$<ANGLE-R>>")
+endif ()
+
+if (CCC_TASSERT_GLOBAL_HANDLER_NO_ATOMIC)
+    target_compile_definitions(ccc ${cccVisibility}
+        CCC_TASSERT_GLOBAL_HANDLER_NO_ATOMIC=1)
+endif ()
+
+if (CCC_TASSERT_HANDLER_NO_CHECK_RECURSIVE)
+    target_compile_definitions(ccc ${cccVisibility}
+        CCC_TASSERT_HANDLER_NO_CHECK_RECURSIVE=1)
 endif ()
 
 if (CCC_INSTALL)

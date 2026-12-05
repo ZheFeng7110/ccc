@@ -83,4 +83,12 @@ constexpr bool tassert_tag_enabled(std::string_view name) noexcept
 #error "ccc.tassert invalid CCC_TASSERT_FORMAT_BACKEND (expected 0, 1 or 2)"
 #endif
 
+#ifndef CCC_TASSERT_GLOBAL_HANDLER_NO_ATOMIC
+#define CCC_TASSERT_GLOBAL_HANDLER_NO_ATOMIC 0
+#endif
+
+#ifndef CCC_TASSERT_HANDLER_NO_CHECK_RECURSIVE
+#define CCC_TASSERT_HANDLER_NO_CHECK_RECURSIVE 0
+#endif
+
 #endif  // !CCC_DETAIL_TASSERT_CONFIG_HH
