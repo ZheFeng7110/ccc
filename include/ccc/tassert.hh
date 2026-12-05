@@ -2,8 +2,8 @@
 #ifndef CCC_TASSERT_HH
 #define CCC_TASSERT_HH
 
-#include "ccc/detail/tassert_config.hh"
-#include "ccc/detail/tassert_report.hh"
+#include "ccc/tassert/config.hh"
+#include "ccc/tassert/report.hh"
 
 #include <functional>
 #include <source_location>

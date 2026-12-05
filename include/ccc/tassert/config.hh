@@ -1,6 +1,6 @@
 #pragma once
-#ifndef CCC_DETAIL_TASSERT_CONFIG_HH
-#define CCC_DETAIL_TASSERT_CONFIG_HH
+#ifndef CCC_TASSERT_CONFIG_HH
+#define CCC_TASSERT_CONFIG_HH
 
 #if __cplusplus < 202002L
 #error "ccc.tassert requires C++20 or higher"
@@ -87,4 +87,4 @@ constexpr bool tassert_tag_enabled(std::string_view name) noexcept
 #define CCC_TASSERT_HANDLER_NO_CHECK_RECURSIVE 0
 #endif
 
-#endif  // !CCC_DETAIL_TASSERT_CONFIG_HH
+#endif  // !CCC_TASSERT_CONFIG_HH

@@ -1,8 +1,8 @@
 #pragma once
-#ifndef CCC_DETAIL_TASSERT_REPORT_HH
-#define CCC_DETAIL_TASSERT_REPORT_HH
+#ifndef CCC_TASSERT_REPORT_HH
+#define CCC_TASSERT_REPORT_HH
 
-#include "ccc/detail/tassert_config.hh"
+#include "ccc/tassert/config.hh"
 
 #if !CCC_TASSERT_GLOBAL_HANDLER_NO_ATOMIC
 #include <atomic>
@@ -175,4 +175,4 @@ private:
 }  // namespace detail
 }  // namespace ccc
 
-#endif  // !CCC_DETAIL_TASSERT_REPORT_HH
+#endif  // !CCC_TASSERT_REPORT_HH
