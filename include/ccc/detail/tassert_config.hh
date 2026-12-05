@@ -31,13 +31,9 @@ static_assert(tassert_config_sequence<std::remove_cv_t<decltype(tassert_config::
               "ccc.tassert ignore_tags must be an inline constexpr string_view array or std::array<string_view, N>");
 
 // Validate constant evaluation even in a translation unit that constructs no tags.
-inline constexpr auto tassert_config_size = []() consteval {
-    std::size_t size = 0;
-    for (std::string_view ignored : tassert_config::ignore_tags) {
-        size += ignored.size();
-    }
-    return size;
-}();
+static_assert(std::size(tassert_config::ignore_tags) == 0 ||
+                  (static_cast<void>(tassert_config::ignore_tags[0].size()), true),
+              "ccc.tassert ignore_tags must be usable in constant expressions");
 
 constexpr bool tassert_tag_enabled(std::string_view name) noexcept
 {
